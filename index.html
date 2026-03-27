@@ -1,0 +1,1090 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IntelliComp — Permian Basin Command Center</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:        #f4f6f9;
+    --surface:   #ffffff;
+    --surface2:  #f8fafc;
+    --border:    #e2e8f0;
+    --border2:   #cbd5e1;
+    --text:      #0f172a;
+    --text2:     #475569;
+    --text3:     #94a3b8;
+    --green:     #059669;
+    --green-bg:  #ecfdf5;
+    --green-bd:  #a7f3d0;
+    --amber:     #d97706;
+    --amber-bg:  #fffbeb;
+    --amber-bd:  #fcd34d;
+    --red:       #dc2626;
+    --red-bg:    #fef2f2;
+    --red-bd:    #fca5a5;
+    --blue:      #2563eb;
+    --blue-bg:   #eff6ff;
+    --blue-bd:   #bfdbfe;
+    --sans:      'DM Sans', sans-serif;
+    --mono:      'DM Mono', monospace;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* ── SIDEBAR ── */
+  .sidebar {
+    position: fixed;
+    left:0; top:0; bottom:0;
+    width: 210px;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    z-index: 10;
+  }
+
+  .logo-area {
+    padding: 20px 18px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .logo-row {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin-bottom: 3px;
+  }
+
+  .logo-icon {
+    width: 26px; height: 26px;
+    background: var(--text);
+    border-radius: 7px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .logo-icon svg { width: 14px; height: 14px; }
+
+  .logo-name {
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: -0.3px;
+    color: var(--text);
+  }
+
+  .logo-sub {
+    font-family: var(--mono);
+    font-size: 9px;
+    color: var(--text3);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .nav { padding: 14px 10px; flex: 1; }
+
+  .nav-section {
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 0.1em;
+    color: var(--text3);
+    padding: 0 8px;
+    margin: 14px 0 5px;
+    text-transform: uppercase;
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    border-radius: 7px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--text2);
+    transition: all 0.12s;
+    margin-bottom: 1px;
+  }
+
+  .nav-item:hover { background: var(--bg); color: var(--text); }
+
+  .nav-item.active {
+    background: var(--text);
+    color: #fff;
+    font-weight: 500;
+  }
+
+  .nav-dot {
+    width: 5px; height: 5px;
+    border-radius: 50%;
+    background: currentColor;
+    opacity: 0.5;
+    flex-shrink: 0;
+  }
+  .nav-item.active .nav-dot { opacity: 1; }
+
+  .sidebar-footer {
+    padding: 14px 18px;
+    border-top: 1px solid var(--border);
+  }
+
+  .field-info {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--text3);
+    line-height: 1.8;
+  }
+
+  .field-info strong { color: var(--text2); font-weight: 500; }
+
+  /* ── MAIN ── */
+  .main {
+    margin-left: 210px;
+    padding: 24px 28px;
+  }
+
+  /* ── TOPBAR ── */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 22px;
+  }
+
+  .topbar h1 {
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: -0.4px;
+    color: var(--text);
+  }
+
+  .topbar p {
+    font-size: 12px;
+    color: var(--text3);
+    margin-top: 2px;
+    font-family: var(--mono);
+  }
+
+  .topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .live-pill {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--green-bg);
+    border: 1px solid var(--green-bd);
+    border-radius: 20px;
+    padding: 5px 12px;
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--green);
+  }
+
+  .live-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--green);
+    animation: blink 1.4s ease-in-out infinite;
+  }
+
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.2} }
+
+  .clock {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--text3);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 5px 12px;
+  }
+
+  /* ── KPI STRIP ── */
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+
+  .kpi {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 18px;
+    position: relative;
+  }
+
+  .kpi-label {
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 0.08em;
+    color: var(--text3);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .kpi-val {
+    font-size: 26px;
+    font-weight: 600;
+    letter-spacing: -1px;
+    line-height: 1;
+    color: var(--text);
+  }
+
+  .kpi-sub {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--text3);
+    margin-top: 5px;
+  }
+
+  .kpi-badge {
+    position: absolute;
+    top: 14px; right: 14px;
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 500;
+    padding: 2px 8px;
+    border-radius: 20px;
+  }
+
+  .bg-green { background: var(--green-bg); color: var(--green); border: 1px solid var(--green-bd); }
+  .bg-amber { background: var(--amber-bg); color: var(--amber); border: 1px solid var(--amber-bd); }
+  .bg-red   { background: var(--red-bg);   color: var(--red);   border: 1px solid var(--red-bd);   }
+  .bg-blue  { background: var(--blue-bg);  color: var(--blue);  border: 1px solid var(--blue-bd);  }
+
+  /* ── GRIDS ── */
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+
+  .grid-3 {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr 1fr;
+    gap: 16px;
+  }
+
+  /* ── PANEL ── */
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  .panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .panel-title { font-size: 13px; font-weight: 600; color: var(--text); }
+  .panel-sub   { font-family: var(--mono); font-size: 10px; color: var(--text3); margin-top: 2px; }
+
+  .panel-badge {
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 500;
+    padding: 3px 10px;
+    border-radius: 20px;
+  }
+
+  /* ── COMPRESSOR CARDS ── */
+  .comp-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    padding: 14px;
+  }
+
+  .comp-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 12px 14px;
+    transition: box-shadow 0.15s;
+  }
+
+  .comp-card:hover { box-shadow: 0 2px 8px rgba(0,0,0,0.07); }
+  .comp-card.warn  { border-color: var(--amber-bd); background: var(--amber-bg); }
+  .comp-card.crit  { border-color: var(--red-bd);   background: var(--red-bg); }
+
+  .comp-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+
+  .comp-name { font-size: 12px; font-weight: 600; color: var(--text); }
+
+  .status-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .s-ok   { background: var(--green); box-shadow: 0 0 0 3px var(--green-bg); }
+  .s-warn { background: var(--amber); box-shadow: 0 0 0 3px var(--amber-bg); animation: pulse 1s infinite; }
+  .s-crit { background: var(--red);   box-shadow: 0 0 0 3px var(--red-bg);   animation: pulse 0.5s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.35} }
+
+  .comp-rows { display: flex; flex-direction: column; gap: 5px; }
+
+  .comp-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .c-key {
+    font-family: var(--mono);
+    font-size: 9px;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .c-val {
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text2);
+  }
+
+  .c-val.ok   { color: var(--green); }
+  .c-val.warn { color: var(--amber); }
+  .c-val.crit { color: var(--red); }
+
+  .surge-wrap { margin-top: 9px; }
+
+  .surge-label {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 4px;
+  }
+
+  .surge-track {
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .surge-fill {
+    height: 100%;
+    border-radius: 2px;
+    transition: width 1s ease;
+  }
+
+  .f-ok   { background: var(--green); }
+  .f-warn { background: var(--amber); }
+  .f-crit { background: var(--red); }
+
+  /* ── SURGE CHART ── */
+  .chart-body { padding: 14px 18px 16px; }
+
+  /* ── EMISSION PANEL ── */
+  .em-body { padding: 14px 18px; }
+
+  .em-big {
+    display: flex;
+    align-items: flex-end;
+    gap: 6px;
+    margin-bottom: 14px;
+  }
+
+  .em-num {
+    font-size: 38px;
+    font-weight: 600;
+    letter-spacing: -2px;
+    color: var(--green);
+    line-height: 1;
+  }
+
+  .em-unit {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text3);
+    padding-bottom: 5px;
+  }
+
+  .em-vs {
+    margin-left: auto;
+    text-align: right;
+  }
+
+  .em-vs-label {
+    font-family: var(--mono);
+    font-size: 9px;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .em-vs-val {
+    font-family: var(--mono);
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--red);
+    text-decoration: line-through;
+    opacity: 0.55;
+  }
+
+  .em-rows { display: flex; flex-direction: column; gap: 8px; }
+
+  .em-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 9px 12px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+
+  .em-row-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .em-dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .em-key { font-size: 12px; color: var(--text2); }
+
+  .em-val {
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 500;
+  }
+
+  /* ── VRU ── */
+  .vru-body { padding: 14px 18px; }
+
+  .vru-gauge { display: flex; justify-content: center; padding: 8px 0 14px; }
+
+  .vru-rows { display: flex; flex-direction: column; gap: 0; }
+
+  .vru-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .vru-row:last-child { border-bottom: none; }
+
+  .vru-key {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .vru-val {
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text);
+  }
+
+  /* ── ALERTS ── */
+  .alerts-body { padding: 0; }
+
+  .alert-head-row {
+    display: grid;
+    grid-template-columns: 1fr 80px 110px 80px;
+    gap: 10px;
+    padding: 9px 18px;
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .ah-cell {
+    font-family: var(--mono);
+    font-size: 9px;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  .alert-row {
+    display: grid;
+    grid-template-columns: 1fr 80px 110px 80px;
+    gap: 10px;
+    align-items: center;
+    padding: 11px 18px;
+    border-bottom: 1px solid var(--border);
+    transition: background 0.12s;
+  }
+
+  .alert-row:hover { background: var(--surface2); }
+  .alert-row:last-child { border-bottom: none; }
+
+  .alert-eq { font-size: 12px; font-weight: 600; color: var(--text); }
+  .alert-desc { font-family: var(--mono); font-size: 10px; color: var(--text3); margin-top: 2px; }
+
+  .sev {
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 500;
+    padding: 3px 8px;
+    border-radius: 5px;
+    display: inline-block;
+    text-align: center;
+  }
+
+  .alert-time { font-family: var(--mono); font-size: 10px; color: var(--text3); }
+
+  .ack-btn {
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 500;
+    padding: 4px 12px;
+    border-radius: 6px;
+    border: 1px solid var(--border2);
+    background: var(--surface);
+    color: var(--text2);
+    cursor: pointer;
+    transition: all 0.12s;
+  }
+
+  .ack-btn:hover { background: var(--text); color: #fff; border-color: var(--text); }
+
+  /* ── DEADBAND ── */
+  .db-body { padding: 14px 18px; }
+
+  .db-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .db-row:last-child { border-bottom: none; }
+  .db-key { font-family: var(--mono); font-size: 10px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.05em; }
+  .db-val { font-family: var(--mono); font-size: 12px; font-weight: 500; color: var(--text); }
+  .db-val.ok { color: var(--green); }
+  .db-val.warn { color: var(--amber); }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="logo-area">
+    <div class="logo-row">
+      <div class="logo-icon">
+        <svg viewBox="0 0 14 14" fill="none">
+          <path d="M7 1L12 4V10L7 13L2 10V4L7 1Z" stroke="white" stroke-width="1.2" fill="none"/>
+          <circle cx="7" cy="7" r="2" fill="white"/>
+        </svg>
+      </div>
+      <span class="logo-name">IntelliComp</span>
+    </div>
+    <div class="logo-sub">Smart Compressor System</div>
+  </div>
+
+  <nav class="nav">
+    <div class="nav-section">Monitor</div>
+    <div class="nav-item active"><div class="nav-dot"></div>Command Center</div>
+    <div class="nav-item"><div class="nav-dot"></div>Compressor Units</div>
+    <div class="nav-item"><div class="nav-dot"></div>VRU Recovery</div>
+    <div class="nav-item"><div class="nav-dot"></div>Surge Analysis</div>
+    <div class="nav-section">Control</div>
+    <div class="nav-item"><div class="nav-dot"></div>Deadband Control</div>
+    <div class="nav-item"><div class="nav-dot"></div>Emission Reports</div>
+    <div class="nav-item"><div class="nav-dot"></div>Predictive Alerts</div>
+    <div class="nav-section">System</div>
+    <div class="nav-item"><div class="nav-dot"></div>Digital Twin Config</div>
+    <div class="nav-item"><div class="nav-dot"></div>Settings</div>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="field-info">
+      FIELD <strong>Poker Lake</strong><br>
+      BASIN <strong>Permian, New Mexico</strong><br>
+      OPERATOR <strong>ExxonMobil</strong><br>
+      STATUS <strong style="color:var(--green)">● Live</strong>
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+
+  <div class="topbar">
+    <div>
+      <h1>Command Center</h1>
+      <p>Poker Lake · Permian Basin · Digital twin active · COMET integrated</p>
+    </div>
+    <div class="topbar-right">
+      <div class="live-pill"><div class="live-dot"></div>LIVE</div>
+      <div class="clock" id="clock">--:--:--</div>
+    </div>
+  </div>
+
+  <!-- KPI -->
+  <div class="kpi-row">
+    <div class="kpi">
+      <div class="kpi-label">CH₄ Emission Today</div>
+      <div class="kpi-val" id="kpi-em">12.4</div>
+      <div class="kpi-sub">Mcf/day · all compressors</div>
+      <div class="kpi-badge bg-green" id="kpi-em-badge">−38% vs baseline</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">VRU Capture Rate</div>
+      <div class="kpi-val" id="kpi-vru">94.7</div>
+      <div class="kpi-sub">% efficiency · target 95%</div>
+      <div class="kpi-badge bg-blue">On target</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Surge Risk — C-02</div>
+      <div class="kpi-val" id="kpi-surge" style="color:var(--amber)">18%</div>
+      <div class="kpi-sub">margin to surge line</div>
+      <div class="kpi-badge bg-amber" id="kpi-surge-badge">⚠ Low margin</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Venting Prevented</div>
+      <div class="kpi-val">7</div>
+      <div class="kpi-sub">events today · deadband active</div>
+      <div class="kpi-badge bg-green">+3 vs yesterday</div>
+    </div>
+  </div>
+
+  <!-- ROW 1: Compressors + Surge Chart -->
+  <div class="grid-2">
+
+    <!-- COMPRESSOR CARDS -->
+    <div class="panel">
+      <div class="panel-head">
+        <div>
+          <div class="panel-title">Compressor Units</div>
+          <div class="panel-sub">Poker Lake gathering station · 4 GTC trains</div>
+        </div>
+        <div class="panel-badge bg-amber">3 stable · 1 warning</div>
+      </div>
+      <div class="comp-grid">
+
+        <div class="comp-card" id="c1-card">
+          <div class="comp-top">
+            <span class="comp-name">C-01</span>
+            <div class="status-dot s-ok"></div>
+          </div>
+          <div class="comp-rows">
+            <div class="comp-row"><span class="c-key">Suction P</span><span class="c-val ok" id="c1-suc">412 psia</span></div>
+            <div class="comp-row"><span class="c-key">Discharge P</span><span class="c-val" id="c1-dis">1,082 psia</span></div>
+            <div class="comp-row"><span class="c-key">Flow Rate</span><span class="c-val" id="c1-flow">98.4 MMcfd</span></div>
+          </div>
+          <div class="surge-wrap">
+            <div class="surge-label">
+              <span class="c-key">Surge Margin</span>
+              <span class="c-val ok" id="c1-mg">34%</span>
+            </div>
+            <div class="surge-track"><div class="surge-fill f-ok" id="c1-bar" style="width:34%"></div></div>
+          </div>
+        </div>
+
+        <div class="comp-card warn" id="c2-card">
+          <div class="comp-top">
+            <span class="comp-name">C-02</span>
+            <div class="status-dot s-warn" id="c2-dot"></div>
+          </div>
+          <div class="comp-rows">
+            <div class="comp-row"><span class="c-key">Suction P</span><span class="c-val warn" id="c2-suc">387 psia</span></div>
+            <div class="comp-row"><span class="c-key">Discharge P</span><span class="c-val" id="c2-dis">1,104 psia</span></div>
+            <div class="comp-row"><span class="c-key">Flow Rate</span><span class="c-val warn" id="c2-flow">71.2 MMcfd</span></div>
+          </div>
+          <div class="surge-wrap">
+            <div class="surge-label">
+              <span class="c-key">Surge Margin</span>
+              <span class="c-val warn" id="c2-mg">18%</span>
+            </div>
+            <div class="surge-track"><div class="surge-fill f-warn" id="c2-bar" style="width:18%"></div></div>
+          </div>
+        </div>
+
+        <div class="comp-card" id="c3-card">
+          <div class="comp-top">
+            <span class="comp-name">C-03</span>
+            <div class="status-dot s-ok"></div>
+          </div>
+          <div class="comp-rows">
+            <div class="comp-row"><span class="c-key">Suction P</span><span class="c-val ok" id="c3-suc">428 psia</span></div>
+            <div class="comp-row"><span class="c-key">Discharge P</span><span class="c-val" id="c3-dis">1,091 psia</span></div>
+            <div class="comp-row"><span class="c-key">Flow Rate</span><span class="c-val" id="c3-flow">104.1 MMcfd</span></div>
+          </div>
+          <div class="surge-wrap">
+            <div class="surge-label">
+              <span class="c-key">Surge Margin</span>
+              <span class="c-val ok" id="c3-mg">41%</span>
+            </div>
+            <div class="surge-track"><div class="surge-fill f-ok" id="c3-bar" style="width:41%"></div></div>
+          </div>
+        </div>
+
+        <div class="comp-card" id="c4-card">
+          <div class="comp-top">
+            <span class="comp-name">C-04</span>
+            <div class="status-dot s-ok"></div>
+          </div>
+          <div class="comp-rows">
+            <div class="comp-row"><span class="c-key">Suction P</span><span class="c-val ok" id="c4-suc">441 psia</span></div>
+            <div class="comp-row"><span class="c-key">Discharge P</span><span class="c-val" id="c4-dis">1,078 psia</span></div>
+            <div class="comp-row"><span class="c-key">Flow Rate</span><span class="c-val" id="c4-flow">112.7 MMcfd</span></div>
+          </div>
+          <div class="surge-wrap">
+            <div class="surge-label">
+              <span class="c-key">Surge Margin</span>
+              <span class="c-val ok" id="c4-mg">47%</span>
+            </div>
+            <div class="surge-track"><div class="surge-fill f-ok" id="c4-bar" style="width:47%"></div></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- SURGE CHART -->
+    <div class="panel">
+      <div class="panel-head">
+        <div>
+          <div class="panel-title">Surge Line Monitor — C-02</div>
+          <div class="panel-sub">Head vs. flow rate · real-time operating point</div>
+        </div>
+        <div class="panel-badge bg-amber">⚠ Near surge</div>
+      </div>
+      <div class="chart-body">
+        <canvas id="surgeChart" height="230"></canvas>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ROW 2: Emission + VRU + Alerts + Deadband -->
+  <div class="grid-3">
+
+    <!-- EMISSION -->
+    <div class="panel">
+      <div class="panel-head">
+        <div>
+          <div class="panel-title">CH₄ Emission Monitor</div>
+          <div class="panel-sub">Real-time · IntelliComp active</div>
+        </div>
+        <div class="panel-badge bg-green">−38% vs baseline</div>
+      </div>
+      <div class="em-body">
+        <div class="em-big">
+          <div>
+            <div style="font-family:var(--mono);font-size:9px;color:var(--text3);margin-bottom:4px;letter-spacing:0.06em;text-transform:uppercase">Current Rate</div>
+            <div style="display:flex;align-items:flex-end;gap:5px">
+              <div class="em-num" id="em-rate">1.8</div>
+              <div class="em-unit">Mcf/hr</div>
+            </div>
+          </div>
+          <div class="em-vs">
+            <div class="em-vs-label">Without IntelliComp</div>
+            <div class="em-vs-val">2.9 Mcf/hr</div>
+          </div>
+        </div>
+        <div class="em-rows">
+          <div class="em-row">
+            <div class="em-row-left">
+              <div class="em-dot" style="background:var(--green)"></div>
+              <span class="em-key">VRU captured today</span>
+            </div>
+            <div class="em-val" style="color:var(--green)" id="em-cap">8.4 Mcf</div>
+          </div>
+          <div class="em-row">
+            <div class="em-row-left">
+              <div class="em-dot" style="background:var(--amber)"></div>
+              <span class="em-key">Seal venting (residual)</span>
+            </div>
+            <div class="em-val" style="color:var(--amber)">3.1 Mcf</div>
+          </div>
+          <div class="em-row">
+            <div class="em-row-left">
+              <div class="em-dot" style="background:var(--blue)"></div>
+              <span class="em-key">Cumulative this month</span>
+            </div>
+            <div class="em-val" style="color:var(--blue)" id="em-mo">342 Mcf</div>
+          </div>
+          <div class="em-row">
+            <div class="em-row-left">
+              <div class="em-dot" style="background:var(--green)"></div>
+              <span class="em-key">Annual projection</span>
+            </div>
+            <div class="em-val" style="color:var(--green)">~74K Mcf/yr</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- VRU -->
+    <div class="panel">
+      <div class="panel-head">
+        <div>
+          <div class="panel-title">VRU Recovery</div>
+          <div class="panel-sub">Live capture · η = 95% target</div>
+        </div>
+        <div class="panel-badge bg-blue">Active</div>
+      </div>
+      <div class="vru-body">
+        <div class="vru-gauge">
+          <canvas id="gaugeCanvas" width="160" height="95"></canvas>
+        </div>
+        <div class="vru-rows">
+          <div class="vru-row">
+            <span class="vru-key">Capture Efficiency</span>
+            <span class="vru-val" style="color:var(--green)" id="vru-eff">94.7%</span>
+          </div>
+          <div class="vru-row">
+            <span class="vru-key">Gas to Storage</span>
+            <span class="vru-val" id="vru-st">5.9 Mcf</span>
+          </div>
+          <div class="vru-row">
+            <span class="vru-key">Recompressed</span>
+            <span class="vru-val" id="vru-re">2.5 Mcf</span>
+          </div>
+          <div class="vru-row">
+            <span class="vru-key">Recovered Value</span>
+            <span class="vru-val" style="color:var(--green)">$1,240 today</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ALERTS + DEADBAND stacked -->
+    <div style="display:flex;flex-direction:column;gap:16px;">
+
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <div class="panel-title">Predictive Alerts</div>
+            <div class="panel-sub">Digital twin · surge prediction</div>
+          </div>
+          <div class="panel-badge bg-red">3 active</div>
+        </div>
+        <div class="alerts-body">
+          <div class="alert-head-row">
+            <div class="ah-cell">Equipment</div>
+            <div class="ah-cell">Severity</div>
+            <div class="ah-cell">Time</div>
+            <div class="ah-cell">Action</div>
+          </div>
+          <div class="alert-row">
+            <div>
+              <div class="alert-eq">C-02</div>
+              <div class="alert-desc">Surge margin &lt;20% · adjust recycle</div>
+            </div>
+            <div><span class="sev bg-red">Critical</span></div>
+            <div class="alert-time" id="al-t1">—</div>
+            <button class="ack-btn">ACK</button>
+          </div>
+          <div class="alert-row">
+            <div>
+              <div class="alert-eq">C-02</div>
+              <div class="alert-desc">Seal wear indicator elevated</div>
+            </div>
+            <div><span class="sev bg-amber">Warning</span></div>
+            <div class="alert-time" id="al-t2">—</div>
+            <button class="ack-btn">ACK</button>
+          </div>
+          <div class="alert-row">
+            <div>
+              <div class="alert-eq">VRU-01</div>
+              <div class="alert-desc">Efficiency below 94% · check inlet</div>
+            </div>
+            <div><span class="sev bg-blue">Info</span></div>
+            <div class="alert-time" id="al-t3">—</div>
+            <button class="ack-btn">ACK</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <div class="panel-title">Deadband Control</div>
+            <div class="panel-sub">Pressure deviation management</div>
+          </div>
+          <div class="panel-badge bg-green">Active</div>
+        </div>
+        <div class="db-body">
+          <div class="db-row">
+            <span class="db-key">Setpoint</span>
+            <span class="db-val ok">1,100 psia</span>
+          </div>
+          <div class="db-row">
+            <span class="db-key">Actual (C-02)</span>
+            <span class="db-val warn" id="db-actual">1,104 psia</span>
+          </div>
+          <div class="db-row">
+            <span class="db-key">Deadband Zone</span>
+            <span class="db-val">± 15 psia</span>
+          </div>
+          <div class="db-row">
+            <span class="db-key">Status</span>
+            <span class="db-val ok" id="db-status">Within band · no vent</span>
+          </div>
+          <div class="db-row">
+            <span class="db-key">Events Prevented</span>
+            <span class="db-val ok">7 today</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<script>
+// Clock
+function tick() {
+  const n = new Date();
+  const pad = v => String(v).padStart(2,'0');
+  document.getElementById('clock').textContent = pad(n.getHours())+':'+pad(n.getMinutes())+':'+pad(n.getSeconds());
+  // Alert times
+  const base = n.getTime();
+  const fmt = ms => { const d=new Date(ms); return pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds()); };
+  document.getElementById('al-t1').textContent = fmt(base - 120000);
+  document.getElementById('al-t2').textContent = fmt(base - 360000);
+  document.getElementById('al-t3').textContent = fmt(base - 780000);
+}
+setInterval(tick, 1000); tick();
+
+// Surge Chart
+const ctx = document.getElementById('surgeChart').getContext('2d');
+const surgeLine = [{x:50,y:95},{x:60,y:90},{x:70,y:84},{x:80,y:77},{x:90,y:69},{x:100,y:60},{x:110,y:50},{x:120,y:38}];
+const perfCurve = [{x:70,y:82},{x:80,y:78},{x:90,y:73},{x:100,y:67},{x:110,y:59},{x:120,y:50},{x:130,y:39},{x:140,y:26}];
+let opX = 71.2, opY = 82;
+
+const chart = new Chart(ctx, {
+  type: 'scatter',
+  data: {
+    datasets: [
+      { label: 'Surge line', data: surgeLine, borderColor: '#dc2626', showLine: true, borderWidth: 1.5, borderDash: [5,3], pointRadius: 0, tension: 0.4, backgroundColor: 'transparent', order:1 },
+      { label: 'Deadband zone', data: surgeLine.map(p=>({x:p.x+8,y:p.y})), borderColor:'rgba(217,119,6,0.3)', backgroundColor:'rgba(217,119,6,0.05)', showLine:true, borderWidth:1, borderDash:[3,3], pointRadius:0, tension:0.4, fill:'-1', order:2 },
+      { label: 'Performance curve', data: perfCurve, borderColor:'rgba(37,99,235,0.4)', showLine:true, borderWidth:1.5, pointRadius:0, tension:0.4, backgroundColor:'transparent', order:3 },
+      { label: 'Operating point (C-02)', data:[{x:opX,y:opY}], borderColor:'#d97706', backgroundColor:'#d97706', pointRadius:8, pointHoverRadius:10, showLine:false, order:0 }
+    ]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: true,
+    animation: { duration: 350 },
+    plugins: {
+      legend: { display:true, position:'bottom', labels:{ color:'#94a3b8', font:{ family:'DM Mono', size:10 }, boxWidth:16, padding:10, usePointStyle:true } },
+      tooltip: { backgroundColor:'#fff', borderColor:'#e2e8f0', borderWidth:1, titleColor:'#0f172a', bodyColor:'#475569', titleFont:{family:'DM Mono',size:11}, bodyFont:{family:'DM Mono',size:10} }
+    },
+    scales: {
+      x: { title:{display:true,text:'Flow Rate (MMcfd)',color:'#94a3b8',font:{family:'DM Mono',size:10}}, min:45,max:145, grid:{color:'#f1f5f9'}, ticks:{color:'#94a3b8',font:{family:'DM Mono',size:9}} },
+      y: { title:{display:true,text:'Head (kJ/kg)',color:'#94a3b8',font:{family:'DM Mono',size:10}}, min:20,max:105, grid:{color:'#f1f5f9'}, ticks:{color:'#94a3b8',font:{family:'DM Mono',size:9}} }
+    }
+  }
+});
+
+// Gauge
+function drawGauge(pct) {
+  const c = document.getElementById('gaugeCanvas');
+  const g = c.getContext('2d');
+  g.clearRect(0,0,160,95);
+  const cx=80, cy=88, r=65;
+  g.beginPath(); g.arc(cx,cy,r,Math.PI,2*Math.PI);
+  g.strokeStyle='#e2e8f0'; g.lineWidth=10; g.lineCap='round'; g.stroke();
+  const angle = Math.PI+(pct/100)*Math.PI;
+  g.beginPath(); g.arc(cx,cy,r,Math.PI,angle);
+  g.strokeStyle='#059669'; g.lineWidth=10; g.lineCap='round'; g.stroke();
+  g.fillStyle='#059669'; g.font='600 18px DM Sans'; g.textAlign='center';
+  g.fillText(pct.toFixed(1)+'%', cx, cy-12);
+  g.fillStyle='#94a3b8'; g.font='400 10px DM Mono'; g.fillText('capture rate', cx, cy+4);
+}
+drawGauge(94.7);
+
+// Live simulation
+let t = 0;
+setInterval(() => {
+  t++;
+
+  // C-02 surge margin oscillates near-surge
+  const m2 = Math.max(8, Math.min(28, 18 + Math.sin(t*0.08)*8 + (Math.random()-0.5)*2));
+  document.getElementById('c2-mg').textContent = Math.round(m2)+'%';
+  document.getElementById('c2-bar').style.width = m2+'%';
+  document.getElementById('kpi-surge').textContent = Math.round(m2)+'%';
+  const isCrit = m2 < 13;
+  document.getElementById('c2-mg').className = 'c-val '+(isCrit?'crit':'warn');
+  document.getElementById('c2-bar').className = 'surge-fill '+(isCrit?'f-crit':'f-warn');
+  document.getElementById('c2-card').className = 'comp-card '+(isCrit?'crit':'warn');
+  document.getElementById('c2-dot').className = 'status-dot '+(isCrit?'s-crit':'s-warn');
+
+  // C-01 minor fluctuation
+  const m1 = 34 + Math.sin(t*0.05)*3 + (Math.random()-0.5)*1.5;
+  document.getElementById('c1-mg').textContent = Math.round(m1)+'%';
+  document.getElementById('c1-bar').style.width = m1+'%';
+
+  // C-02 suction pressure
+  const s2 = 387 + Math.sin(t*0.07)*10;
+  document.getElementById('c2-suc').textContent = Math.round(s2)+' psia';
+  const f2 = 71.2 + Math.sin(t*0.09)*4;
+  document.getElementById('c2-flow').textContent = f2.toFixed(1)+' MMcfd';
+
+  // Emission rate
+  const er = 1.8 + Math.sin(t*0.06)*0.25 + (Math.random()-0.5)*0.08;
+  document.getElementById('em-rate').textContent = er.toFixed(1);
+  document.getElementById('em-mo').textContent = (342+Math.floor(t/30))+' Mcf';
+
+  // VRU
+  const veff = 94.7 + Math.sin(t*0.04)*0.5;
+  document.getElementById('vru-eff').textContent = veff.toFixed(1)+'%';
+  drawGauge(veff);
+
+  // Operating point on chart
+  opX = 71.2 + Math.sin(t*0.09)*4.5;
+  opY = 82 - (opX-71.2)*0.28 + Math.sin(t*0.11)*1.2;
+  chart.data.datasets[3].data = [{x:opX,y:opY}];
+  chart.data.datasets[3].backgroundColor = opX < 74 ? '#dc2626' : '#d97706';
+  chart.data.datasets[3].borderColor = opX < 74 ? '#dc2626' : '#d97706';
+  chart.update('none');
+
+  // Deadband
+  const db = 1104 + Math.round(Math.sin(t*0.07)*7);
+  document.getElementById('db-actual').textContent = db+' psia';
+  const inBand = Math.abs(db-1100) <= 15;
+  document.getElementById('db-actual').className = 'db-val '+(inBand?'ok':'warn');
+  document.getElementById('db-status').textContent = inBand ? 'Within band · no vent' : 'Outside band · recycling';
+  document.getElementById('db-status').className = 'db-val '+(inBand?'ok':'warn');
+
+}, 800);
+</script>
+</body>
+</html>
